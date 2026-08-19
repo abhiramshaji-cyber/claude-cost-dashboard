@@ -1,73 +1,71 @@
-# React + TypeScript + Vite
+# claude cost dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Drop in an Anthropic Console usage export and get a readable picture of who on
+your team is spending what on Claude Code, broken down by person, model, day, and
+token type.
 
-Currently, two official plugins are available:
+The export itself is a wide CSV with one row per model, per day, per token type.
+It answers no question on its own. This turns it into four views.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Everything happens in your browser. The file is never uploaded anywhere.
 
-## React Compiler
+## Why
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+An organisation wide Claude Code bill tells you the total and nothing else. The
+useful questions are per person: who is driving spend, which model, and how much
+of it is cache reads that cost a tenth of the price. Those are all derivable from
+the export, which is why this is a static page rather than a service.
 
-## Expanding the ESLint configuration
+## Usage
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Then export usage from the Anthropic Console and drop the CSV onto the page.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## The four views
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- **Overview** — total spend for the period, split into Claude Code and workspace
+  usage, with daily spend and a per model breakdown.
+- **Users** — every person ranked by spend.
+- **User detail** — one person's daily spend, models, and token mix.
+- **Tokens** — token counts and cost by type, so cache reads, cache writes, input,
+  and output can be compared directly.
+
+## What the CSV needs
+
+Columns used from the export: `usage_date_utc`, `model`, `workspace`, `api_key`,
+`usage_type`, `context_window`, `token_type`, `cost_usd`, `list_price_usd`,
+`cost_type`, `inference_geo`, `speed`.
+
+People are identified from the API key name. A key named
+`claude_code_key_jane.doe_a1b2` becomes "Jane Doe". Any key that does not match
+that shape is shown under its own name instead, so nothing is dropped, it is just
+less readable. If your team names keys differently, `extractUser` in
+`src/utils.ts` is the one place to change.
+
+Token counts are not in the export. They are derived by dividing cost by the
+published price per million tokens for that model and token type, using the table
+in `src/utils.ts`. That makes token figures approximate, and it makes them wrong
+for any model missing from the table. Cost figures come straight from the export
+and are exact.
+
+## Privacy
+
+A usage export contains API key identifiers and spend. This app parses it with
+PapaParse in the browser and holds the result in memory. There is no backend, no
+telemetry, no storage, and no network request with your data in it. Closing the
+tab discards everything.
+
+Please keep it that way if you contribute. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Stack
+
+React 19, TypeScript, Vite, Zustand for state, PapaParse for CSV, React Router.
+No UI framework.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
