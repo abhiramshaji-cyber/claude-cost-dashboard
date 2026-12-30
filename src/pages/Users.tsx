@@ -31,6 +31,9 @@ export default function Users() {
 
   const sorted = useMemo(() => {
     return [...filtered].sort((a, b) => {
+      if (sortKey === 'totalTokens' && a.tokensUnavailable !== b.tokensUnavailable) {
+        return a.tokensUnavailable ? 1 : -1
+      }
       const av = a[sortKey] as string | number
       const bv = b[sortKey] as string | number
       if (typeof av === 'string') return sortAsc ? av.localeCompare(bv as string) : (bv as string).localeCompare(av)
@@ -198,8 +201,8 @@ function UserRow({
       <td style={{ ...td, color: 'var(--muted)' }}>{fmtExact(user.ws)}</td>
       {showTokens && (
         <td style={{ ...td, color: 'var(--muted)' }}>
-          <div>{fmtTokens(user.totalTokens)}</div>
-          {user.totalTokens > 0 && (
+          <div>{user.tokensUnavailable ? 'Unavailable' : fmtTokens(user.totalTokens)}</div>
+          {!user.tokensUnavailable && user.totalTokens > 0 && (
             <div style={{ fontSize: 11, marginTop: 2, color: 'var(--muted)', opacity: 0.7 }}>
               ${(user.token / user.totalTokens * 1000).toFixed(4)}/1k
             </div>

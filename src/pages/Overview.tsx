@@ -62,7 +62,7 @@ export default function Overview() {
           value={fmt(data.wsCost)}
           sub={`${((data.wsCost / data.totalCost) * 100).toFixed(1)}% of total`}
         />
-        {data.totalTokens > 0 && (
+        {data.unpricedModels.length === 0 && data.totalTokens > 0 && (
           <StatCard
             label="Total Tokens"
             value={fmtTokens(data.totalTokens)}

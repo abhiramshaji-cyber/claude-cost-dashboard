@@ -76,7 +76,7 @@ export default function UserDetail() {
         <StatCard label="Share of Total" value={shareOfTotal + '%'} sub={fmtExact(data.totalCost) + ' total'} />
         <StatCard label="Models Used" value={String(Object.keys(user.models).length)} sub="distinct models" />
         <StatCard label="Active Days" value={String(Object.keys(user.dailyCost).length)} sub="days with spend" />
-        {user.totalTokens > 0 && (
+        {!user.tokensUnavailable && user.totalTokens > 0 && (
           <StatCard
             label="Total Tokens"
             value={fmtTokens(user.totalTokens)}

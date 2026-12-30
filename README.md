@@ -48,9 +48,11 @@ less readable. If your team names keys differently, `extractUser` in
 
 Token counts are not in the export. They are derived by dividing cost by the
 published price per million tokens for that model and token type, using the table
-in `src/utils.ts`. That makes token figures approximate, and it makes them wrong
-for any model missing from the table. Cost figures come straight from the export
-and are exact.
+in `src/pricing.ts`. Cost figures come straight from the export. If a model
+or token type has no rate, the dashboard lists the affected models and keeps
+their costs. Token estimates and efficiency rankings use only users whose
+token charges all have rates. Run `node --test tests/pricing.test.mjs` with
+Node 24 to check the calculations with synthetic data.
 
 ## Privacy
 
