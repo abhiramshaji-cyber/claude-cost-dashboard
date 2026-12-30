@@ -8,7 +8,7 @@ const navItems = [
 ]
 
 export default function Layout() {
-  const { filename, clear } = useStore()
+  const { filename, clear, data } = useStore()
   const navigate = useNavigate()
 
   function handleClear() {
@@ -69,6 +69,12 @@ export default function Layout() {
         </div>
       </header>
       <main style={{ flex: 1, overflow: 'auto' }}>
+        {data && data.unpricedModels.length > 0 && (
+          <div role="status" style={{ padding: '12px 32px', color: 'var(--yellow)', overflowWrap: 'anywhere' }}>
+            Missing token rates for {data.unpricedModels.join(', ')}. All costs are included.
+            Token counts and per-token costs are unavailable for affected users.
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

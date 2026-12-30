@@ -47,14 +47,16 @@ export default function Tokens() {
   const tokenTypes = useMemo(() => {
     const order = ['input_no_cache', 'input_cache_read', 'input_cache_write_5m', 'input_cache_write_1h', 'output']
     const present = new Set<string>()
-    for (const u of data.users) Object.keys(u.tokenTypeCounts).forEach(t => present.add(t))
+    for (const u of data.users) {
+      if (!u.tokensUnavailable) Object.keys(u.tokenTypeCounts).forEach(t => present.add(t))
+    }
     const ordered = order.filter(t => present.has(t))
     for (const t of present) if (!ordered.includes(t)) ordered.push(t)
     return ordered
   }, [data.users])
 
   const usersWithTokens = useMemo(() =>
-    data.users.filter(u => u.totalTokens > 0),
+    data.users.filter(u => !u.tokensUnavailable && u.totalTokens > 0),
     [data.users]
   )
 
@@ -99,7 +101,8 @@ export default function Tokens() {
     return entry
   })
 
-  const avgTokens = usersWithTokens.length ? data.totalTokens / usersWithTokens.length : 0
+  const countedTokens = usersWithTokens.reduce((sum, u) => sum + u.totalTokens, 0)
+  const avgTokens = usersWithTokens.length ? countedTokens / usersWithTokens.length : 0
   const topTokenUser = usersWithTokens[0]
   const bestEfficiency = [...usersWithTokens]
     .filter(u => u.token > 0)
@@ -126,7 +129,7 @@ export default function Tokens() {
     fontVariantNumeric: 'tabular-nums',
   }
 
-  if (data.totalTokens === 0) {
+  if (countedTokens === 0) {
     return (
       <div style={{ padding: '48px 32px', color: 'var(--muted)', textAlign: 'center' }}>
         <div style={{ fontSize: 15, marginBottom: 8 }}>No token data available</div>
@@ -138,7 +141,11 @@ export default function Tokens() {
   return (
     <div style={{ padding: '24px 32px 48px' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 14, marginBottom: 28 }}>
-        <StatCard label="Total Tokens" value={fmtTokens(data.totalTokens)} sub="derived from model pricing" />
+        <StatCard
+          label={data.unpricedModels.length ? 'Tokens for fully priced users' : 'Total Tokens'}
+          value={fmtTokens(countedTokens)}
+          sub="derived from model pricing"
+        />
         <StatCard label="Avg / User" value={fmtTokens(Math.round(avgTokens))} sub={`across ${usersWithTokens.length} users`} />
         <StatCard
           label="Top Token User"

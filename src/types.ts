@@ -20,6 +20,7 @@ export interface UserSummary {
   token: number
   ws: number
   totalTokens: number
+  tokensUnavailable: boolean
   tokenTypeCounts: Record<string, number>  // token COUNT by type (input/output/cache_read/cache_creation)
   models: Record<string, number>
   dailyCost: Record<string, number>
@@ -32,6 +33,7 @@ export interface AppData {
   tokenCost: number
   wsCost: number
   totalTokens: number
+  unpricedModels: string[]
   modelTotals: Record<string, number>
   dailyTotals: Record<string, number>
   dates: string[]
